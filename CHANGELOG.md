@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.1
+
+Compatibility fix for ore veins that add-ons ship inside the host mod's namespace.
+
+### Fixed
+- **Vein recipes from add-ons and datapacks are no longer mistaken for base Create Ore Excavation veins.** Add-ons such as Create Ore Excavation x Mekanism publish their veins inside the `createoreexcavation` namespace (`data/createoreexcavation/recipe/ore_vein_type/*.json`), so the namespace alone could not tell a base vein from an add-on one. With `coe_veins_disabled_by_default` on, those add-on veins were treated as base veins: hidden from generation and refused by the prospector instead of being adopted. The mod now asks where the recipe actually comes from: a base vein's JSON lives in the Create Ore Excavation jar, an add-on's does not. Base veins keep their `(disabled - base COE default)` state, add-on veins are adopted and land on the map again (#5).
+
 ## 0.2.0
 
 A unification + compatibility release: one ownership model for every deposit, automatic adoption of third-party COE veins onto the map, input-fluid recipes, and a KubeJS binding.
