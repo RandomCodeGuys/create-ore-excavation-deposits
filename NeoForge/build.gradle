@@ -272,6 +272,10 @@ dependencies {
     // localRuntime above; pulling KubeJS's full dep tree would double it.
     localRuntime("dev.latvian.mods:kubejs-neoforge:2101.7.2-build.295") { transitive = false }
     localRuntime("dev.latvian.mods:rhino:2101.2.7-build.82") { transitive = false }
+    // Mekanism + COExMekanism
+    localRuntime "maven.modrinth:coemekanism:Ir0cEBNz"   // COExMekanism 2.1 (COExMekanism1.21_v2.jar)
+    localRuntime "maven.modrinth:mekanism:FySlQ9qE"      // Mekanism 10.7.20.86 (1.21.1, neoforge)
+
 }
 
 // FTB mods (Chunks/Library/Teams) are CurseForge-only — Modrinth has none of

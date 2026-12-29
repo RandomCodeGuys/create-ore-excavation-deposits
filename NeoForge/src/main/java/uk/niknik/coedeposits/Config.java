@@ -1,15 +1,20 @@
 package uk.niknik.coedeposits;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import com.mojang.serialization.Codec;
+import net.neoforged.neoforgespi.language.IModFileInfo;
 
 /**
  * Common-side mod configuration. Lives at
@@ -464,10 +469,32 @@ public class Config {
 
     /** Namespace of the base Create Ore Excavation mod's bundled vein recipes. */
     public static final String COE_NAMESPACE = "createoreexcavation";
-
-    /** True when {@code veinId} belongs to the BASE COE mod (not an add-on/datapack). */
+    /** {@code createoreexcavation:ore_vein_type/<name>} ↔️ file {@code recipe/ore_vein_type/<name>.json}. */
+    private static final FileToIdConverter VEIN_FILES = FileToIdConverter.json("recipe");
+    /** vein id → does its recipe come from the base COE jar. Cached: isVeinDisabled() is a hot path. */
+    private static final java.util.Map<ResourceLocation, Boolean> COE_BUNDLED = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * True when {@code veinId} belongs to the BASE COE mod (not an add-on/datapack).
+     *
+     * <p>Add-ons (Create Ore Excavation x Mekanism and friends) ship their veins
+     * inside the {@code createoreexcavation} namespace too, so the namespace alone
+     * no longer tells a base vein from an add-on one. Ask the source instead: a
+     * base vein's JSON lives in the COE jar, an add-on's does not.
+     */
     public static boolean isCoeBundledVein(ResourceLocation veinId) {
-        return COE_NAMESPACE.equals(veinId.getNamespace());
+        if(!COE_NAMESPACE.equals(veinId.getNamespace())) return false;
+        return COE_BUNDLED.computeIfAbsent(veinId, Config::veinFileInCoeJar);
+
+    }
+    /** One-off jar lookup behind {@link #isCoeBundledVein(ResourceLocation)}. */
+    private static boolean veinFileInCoeJar(ResourceLocation veinId) {
+        var info = net.neoforged.fml.ModList.get().getModFileById(COE_NAMESPACE);
+        if (info == null) {
+            return false;   // base COE not installed
+        }
+        ResourceLocation fileId = VEIN_FILES.idToFile(veinId);
+        Path path = info.getFile().findResource("data", fileId.getNamespace(), fileId.getPath());
+        return path != null && Files.isRegularFile(path);
     }
 
     /**
